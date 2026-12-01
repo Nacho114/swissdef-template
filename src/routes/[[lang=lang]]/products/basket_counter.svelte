@@ -89,16 +89,39 @@
 </div>
 
 {#if showPopup}
-  <div class="popup">
-    <span class="popup-text"
-      >{title} {$_("section_product_added_to_basket")}</span
+  <div class="popup" role="status" aria-live="polite">
+    <span class="popup-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+        <path
+          d="M5 12.5l4.5 4.5L19 7.5"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
+    <span class="popup-text">
+      <strong>{title}</strong>
+      {$_("section_product_added_to_basket")}
+    </span>
+    <a href={$localize("/cart")} class="popup-checkout"
+      >{$_("section_product_go_to_checkout")}</a
     >
-    <div class="popup-buttons">
-      <a href={$localize("/cart")} class="popup-button"
-        >{$_("section_product_go_to_checkout")}</a
-      >
-      <button class="popup-button" on:click={handleClosePopup}>x</button>
-    </div>
+    <button
+      class="popup-close"
+      on:click={handleClosePopup}
+      aria-label="Close"
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+        <path
+          d="M6 6l12 12M18 6L6 18"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
   </div>
 {/if}
 
@@ -151,49 +174,107 @@
     color: black;
   }
 
+  /* "Added to basket" notice: a light card that matches the site, shown
+     near the top so it never overlaps the floating checkout button. */
   .popup {
     position: fixed;
-    top: 34%;
+    top: 96px;
     left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: #333333;
-    color: white;
-    padding: 30px;
-    border: 1px solid #444;
-    border-radius: var(--border-radius);
+    transform: translateX(-50%);
+    z-index: 1000;
     display: flex;
     align-items: center;
-    gap: 40px;
-    z-index: 1000;
-    width: 500px;
-    justify-content: space-between;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    gap: 14px;
+    width: min(560px, calc(100% - 32px));
+    box-sizing: border-box;
+    padding: 14px 14px 14px 18px;
+    background-color: #ffffff;
+    color: #1a1a1a;
+    border: 1px solid #e6e6e6;
+    border-left: 4px solid var(--global-color-primary);
+    border-radius: var(--border-radius-lg);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    animation: popup-in 0.2s ease-out;
+  }
+
+  @keyframes popup-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -8px);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  .popup-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #e8f5ec;
+    color: #1f8a3d;
   }
 
   .popup-text {
     flex: 1;
-    text-align: left;
-  }
-
-  .popup-buttons {
-    display: flex;
-    gap: 1rem;
-  }
-
-  .popup-button {
-    background-color: #444444;
-    color: white;
-    padding: 10px 20px;
-    border-radius: var(--border-radius);
-    text-decoration: none;
-    border: none;
-    cursor: pointer;
     font-size: var(--text-base);
+    line-height: 1.35;
+  }
+
+  .popup-text strong {
+    font-weight: 600;
+  }
+
+  .popup-checkout {
+    flex: none;
+    padding: 10px 20px;
+    background-color: var(--global-color-primary);
+    color: #ffffff;
+    border-radius: var(--border-radius-pill);
+    font-size: var(--text-base);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
     transition: background-color 0.3s;
   }
 
-  .popup-button:hover {
-    background-color: #555555;
+  .popup-checkout:hover {
+    background-color: var(--global-color-primary-dark);
+  }
+
+  .popup-close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    color: var(--global-color-gray);
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .popup-close:hover {
+    background-color: var(--global-color-gray-light-bg);
+  }
+
+  .popup-checkout:focus-visible,
+  .popup-close:focus-visible {
+    outline: 3px solid var(--global-color-primary);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .popup {
+      animation: none;
+    }
   }
 
   @media (max-width: 600px) {
@@ -222,26 +303,22 @@
     }
 
     .popup {
-      flex-direction: column;
-      gap: 1.5rem;
-      width: 90%;
-      padding: 20px;
+      top: 80px;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px;
     }
 
     .popup-text {
-      flex: 0;
-      width: 100%;
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .popup-checkout {
+      order: 3;
+      flex: 1 1 100%;
       text-align: center;
-    }
-
-    .popup-buttons {
-      width: 100%;
-      justify-content: center;
-    }
-
-    .popup-text,
-    .popup-button {
-      font-size: var(--text-md);
+      padding: 12px 20px;
     }
   }
   @media (max-width: 380px) {

@@ -124,15 +124,17 @@ are live, `npm run dev` works again, and Stripe shows readable product names.
       defaults to "denied" before GTM loads, and update consent from the
       banner's callbacks. Needed for EU visitors (GDPR); also expected under
       the Swiss revised FADP when the banner offers a choice.
-- [ ] **Upgrade the Netlify Node.js version from 18 to 22.** The site's
+      Also: the banner follows the browser language, not the page language
+      (English banner on `/fr` for an English browser).
+- [x] **Upgrade the Netlify Node.js version from 18 to 22.** Done in #36. The site's
       server function runs on `nodejs18.x`, which no longer gets security
       updates. Set `NODE_VERSION = "22"` under `[build.environment]` in
       `netlify.toml` and check the deploy preview.
-- [ ] **Apply the non-breaking dependency fixes (`npm audit fix`).** As of
+- [x] **Apply the non-breaking dependency fixes (`npm audit fix`).** Done in #36 (18 → 12 advisories, none critical). As of
       Dec 1, 2026 these include `@sveltejs/kit`, `devalue` and `cookie`,
       which are used at runtime. Run check and build, then compare a deploy
       preview with the live site.
-- [ ] **Self-host the cookie consent library.** It loads from
+- [x] **Self-host the cookie consent library.** Done in #36 (`static/vendor/cookieconsent-3.0.0/`). It loads from
       `cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.0.0` with no integrity
       check, so a compromised CDN copy would run on every page. Copy the two
       files into `static/` or install the npm package.

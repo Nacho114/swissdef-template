@@ -75,7 +75,10 @@ export const POST: RequestHandler = async ({ request, url, params }) => {
           },
         },
       ],
-      success_url: `${url.origin}${prefix}/success`,
+      // Google Tag Manager's purchase event fires on paths starting with
+      // /success and reads the CHF total from ?amount=, so keep that link
+      // exactly as the old checkout sent it (amount now computed here).
+      success_url: `${url.origin}/success?amount=${(total / 100).toFixed(2)}`,
       cancel_url: `${url.origin}${prefix}/failure`,
     });
     if (session.url) return json({ url: session.url });

@@ -48,9 +48,8 @@ follow-ups from that work plus the AI-search (GEO) audit.
       doesn't have). Revisit when doing the Svelte 5 migration.
 - [ ] **Svelte 4 → 5 migration** (larger project; would clear the remaining
       svelte/vite/esbuild advisories and unlock current tooling).
-- [ ] `aws-stripe/` and `_redirects` interplay: redirect rules live in root
-      `_redirects` (deployed by adapter-netlify); keep it as the single place
-      for domain redirects.
+- [ ] Keep the root `_redirects` file (deployed by adapter-netlify) as the
+      single place for domain redirects.
 
 ### Done (Aug 2026)
 
@@ -79,7 +78,8 @@ follow-ups from that work plus the AI-search (GEO) audit.
 
 - [x] Show a visible, retryable checkout error and keep the selected language on return.
 - [x] Implement server-owned Stripe pricing and shipping using the storefront catalog.
-- [ ] Configure the Netlify checkout secret and verify a sandbox payment. Confirm the cutover and retire the legacy checkout endpoints.
+- [x] Configure the Netlify checkout secret and verify a sandbox payment. Confirm the cutover (live since Dec 1, 2026).
+- [ ] Retire the legacy checkout. See "Security and cleanup review (Dec 2026)" below.
 - [ ] Review the current analytics setup and measure successful enquiries by service, paid maintenance orders and paid product purchases.
 
 ### Business follow-ups
@@ -89,3 +89,71 @@ follow-ups from that work plus the AI-search (GEO) audit.
 - [ ] Collect one customer-approved training case study.
 - [ ] Have the appropriate reviewer approve and date FAQ claims, with links to official Swiss guidance and model-specific manuals.
 - [ ] Verify Search Console, Bing Webmaster Tools and Google Business Profile using the owner's access. Check AI search referrals and citations against actual enquiries.
+
+## Security and cleanup review (Dec 2026)
+
+Done on Dec 1, 2026: checkout prices are now calculated on the server
+(Netlify Function), the old AWS checkout is throttled, the security headers
+are live, `npm run dev` works again, and Stripe shows readable product names.
+
+### Needs a human
+
+- [ ] **Delete the legacy checkout (after Dec 3, 2026, if nothing broke).**
+      - Stripe → Developers → API keys: if the full-access "Secret key"
+        (`sk_live_…JDx5`) still shows "Last used: Dec 1", delete it. If the
+        date moved, something else uses it, so find that first.
+      - AWS ("onsen" account, region Europe (Stockholm)) → Lambda: delete
+        `swissdef-stripe-checkout` and `swissdef-stripe-checkout-test`, then
+        check Billing and close the account if nothing else runs there.
+      - Then remove `aws-stripe/` from the repo (including the committed
+        1.8 MB `function.zip`) and the AWS lines from README.md.
+- [ ] **EmailJS: restrict the public key** to `https://www.swissdefibrillator.ch`
+      and `https://swissdefibrillator.ch` (EmailJS dashboard → Account →
+      Security). Add reCAPTCHA only if spam starts.
+- [ ] **Turn on two-factor sign-in and review who has access** on GitHub,
+      Netlify, Stripe, Google Tag Manager/Analytics and EmailJS. Remove
+      anyone who no longer needs access.
+
+### Important
+
+- [ ] **Make the cookie banner actually control analytics.** Google Tag
+      Manager (GA4 and Google Ads) loads in `src/app.html` before the visitor
+      chooses, and the banner (`static/cookieconsent-config.js`) only has
+      "necessary" and "functionality" categories, so "Reject All" changes
+      nothing. Fix: add an "analytics" category, set Google Consent Mode
+      defaults to "denied" before GTM loads, and update consent from the
+      banner's callbacks. Needed for EU visitors (GDPR); also expected under
+      the Swiss revised FADP when the banner offers a choice.
+- [ ] **Upgrade the Netlify Node.js version from 18 to 22.** The site's
+      server function runs on `nodejs18.x`, which no longer gets security
+      updates. Set `NODE_VERSION = "22"` under `[build.environment]` in
+      `netlify.toml` and check the deploy preview.
+- [ ] **Apply the non-breaking dependency fixes (`npm audit fix`).** As of
+      Dec 1, 2026 these include `@sveltejs/kit`, `devalue` and `cookie`,
+      which are used at runtime. Run check and build, then compare a deploy
+      preview with the live site.
+- [ ] **Self-host the cookie consent library.** It loads from
+      `cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.0.0` with no integrity
+      check, so a compromised CDN copy would run on every page. Copy the two
+      files into `static/` or install the npm package.
+
+### Cleanup
+
+- [ ] **Escape JSON-LD output.** The five `{@html}` `<script type="application/ld+json">`
+      blocks use `JSON.stringify` without escaping `<`. All data is our own
+      today, but a shared helper that replaces `<` with `<` removes the
+      risk and the lint warning.
+- [ ] **Delete merged remote branches** (`codex/*`, `dev`, `feat/static-build`,
+      `lang-routes`, `style-consolidation`, `template`) after checking that
+      none holds unmerged work, and remove the old local worktrees.
+- [ ] **Ignore local tool folders:** add `.claude/` to `.gitignore`.
+- [ ] **Fix the npm warning** "Unknown project config resolution-mode" by
+      removing `resolution-mode=highest` from `.npmrc` (npm ignores it).
+- [ ] **Translate the "VAT" label in the cart** (it shows in English on
+      FR/DE/IT pages).
+- [ ] **Optional: limit how often checkout can be started** (per IP) to make
+      stolen-card testing harder. Stripe Radar already screens payments.
+- [ ] **Optional: stricter HTTPS (HSTS `includeSubDomains`/`preload`)**,
+      once every subdomain is confirmed to be HTTPS-only.
+- [ ] **Later: Svelte 4 → 5 migration** (see Housekeeping). It would clear
+      the remaining build-tool advisories (vite, esbuild, svelte-markdown).

@@ -40,7 +40,7 @@
     "chartjs-plugin-annotation": "^3.1.0",
     "intl-messageformat": "^10.5.11",
     "stripe": "^17.7.0",
-    "svelte-i18n": "^3.7.4",
+    "svelte-i18n": "^4.0.1",
     "svelte-markdown": "^0.4.1"
   }
 }

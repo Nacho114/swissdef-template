@@ -1,4 +1,5 @@
-import "https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.0.0/dist/cookieconsent.umd.js";
+// Self-hosted copy of vanilla-cookieconsent 3.0.0 (identical to the npm package).
+import "/vendor/cookieconsent-3.0.0/cookieconsent.umd.js";
 
 // Note: The following line disables the linter error:
 /* global CookieConsent */

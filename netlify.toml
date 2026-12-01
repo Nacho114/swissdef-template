@@ -2,6 +2,11 @@
   command = "npm run build"
   publish = "build"
 
+# Node.js version for builds and for the site's server function.
+# Node 18 is end-of-life; keep this on a supported LTS release.
+[build.environment]
+  NODE_VERSION = "22"
+
 # Security headers for static files served directly by Netlify (/_app/*,
 # /favicon.ico, fonts, ...). Pages rendered by the SvelteKit function get the
 # same headers from src/hooks.server.ts — keep the two in sync.

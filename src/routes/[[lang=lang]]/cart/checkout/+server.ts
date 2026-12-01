@@ -4,6 +4,19 @@ import Stripe from "stripe";
 import { calculateCheckoutTotals, priceWithVatInRappen } from "$lib/checkout";
 import { getProductById } from "$lib/products";
 import type { RequestHandler } from "./$types";
+import en from "$lib/lang/en.json";
+import fr from "$lib/lang/fr.json";
+import de from "$lib/lang/de.json";
+import it from "$lib/lang/it.json";
+
+const messages: Record<string, Record<string, string>> = { en, fr, de, it };
+
+// Readable product name in the visitor's language, falling back to English
+// and then to the internal ID.
+function productName(lang: string | undefined, slug: string, id: string) {
+  const key = `section_products_${slug}_title`;
+  return messages[lang ?? "en"]?.[key] || messages.en[key] || id;
+}
 
 export const POST: RequestHandler = async ({ request, url, params }) => {
   const cart: unknown = await request.json().catch(() => null);
@@ -40,11 +53,16 @@ export const POST: RequestHandler = async ({ request, url, params }) => {
       mode: "payment",
       adaptive_pricing: { enabled: false },
       shipping_address_collection: { allowed_countries: ["CH"] },
-      line_items: items.map(({ id, type, price, quantity }) => ({
+      line_items: items.map(({ id, slug, type, price, quantity }) => ({
         quantity,
         price_data: {
           currency: "chf",
-          product_data: { name: id, description: type },
+          product_data: {
+            name: productName(params.lang, slug, id),
+            description: type,
+            // Keep the internal product ID on the order, hidden from customers.
+            metadata: { product_id: id },
+          },
           unit_amount: priceWithVatInRappen(price),
         },
       })),

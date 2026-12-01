@@ -3,6 +3,7 @@
   import { format_for_stripe, getProductById } from "$lib/products";
   import { dev } from "$app/environment"; // `dev` is `true` in development and `false` in production.
   import { with_iva } from "$lib/products";
+  import { _ } from "svelte-i18n";
 
   export let totalCost: number;
   export let shippingCost: number;
@@ -34,8 +35,11 @@
           price_data: {
             currency: "chf", // Assuming all products are in CHF
             product_data: {
-              name: product.id, // Using slug as the product name
+              // Readable, localized name shown on Stripe Checkout and receipts.
+              name: $_(`section_products_${product.slug}_title`),
               description: `${product.type}`, // Optional: you can customize this description
+              // Keep the internal product ID on the order, hidden from customers.
+              metadata: { product_id: product.id },
             },
             unit_amount: unit_amount, // Convert CHF to cents for Stripe compatibility (assuming price is in CHF)
           },

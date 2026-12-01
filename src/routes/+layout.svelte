@@ -38,7 +38,7 @@
 <svelte:head>
   <link
     rel="stylesheet"
-    href="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.0.0/dist/cookieconsent.css"
+    href="/vendor/cookieconsent-3.0.0/cookieconsent.css"
   />
   {#if noindex}
     <meta name="robots" content="noindex" />

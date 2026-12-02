@@ -5,10 +5,12 @@
   import { ContactInfo } from "$lib/info";
   import { trainings } from "$lib/training";
   import { _ } from "svelte-i18n";
+  import { getDrivingLicenceCopy } from "$lib/driving-licence-copy";
   export let course: BlsCourse | undefined = undefined;
   const getCourse = (id: BlsCourse) =>
     trainings.find((item) => item.slug === id)!;
   $: copy = getTrainingCopy($page.params.lang);
+  $: licence = getDrivingLicenceCopy($page.params.lang);
   $: selected = course ? copy.courses[course] : undefined;
   $: courseIds = course ? [course] : (["basic", "lite"] as BlsCourse[]);
 </script>
@@ -67,6 +69,18 @@
       {/each}
     </div>
   </section>
+
+  {#if !course}
+    <section class="licence-teaser">
+      <div>
+        <h2>{licence.trainingTeaserTitle}</h2>
+        <p>{licence.trainingTeaser}</p>
+      </div>
+      <a class="button" href={$localize("/training/driving-licence")}
+        >{licence.trainingTeaserLink}</a
+      >
+    </section>
+  {/if}
 
   {#if !course}
     <section class="instructor-intro" aria-labelledby="instructor-title">
@@ -245,6 +259,30 @@
   .back {
     display: inline-block;
     margin-bottom: 1.5rem;
+  }
+  .licence-teaser {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    padding: 1.75rem 2rem;
+    background: #f5f5f5;
+    border-left: 5px solid var(--global-color-primary, #b90016);
+    border-radius: 6px;
+  }
+  .licence-teaser h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .licence-teaser p {
+    margin: 0;
+  }
+  @media (max-width: 700px) {
+    .licence-teaser {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 1.5rem;
+    }
   }
   .instructor-intro {
     display: grid;

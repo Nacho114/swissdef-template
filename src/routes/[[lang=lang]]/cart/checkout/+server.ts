@@ -2,7 +2,7 @@ import { env } from "$env/dynamic/private";
 import { error, json } from "@sveltejs/kit";
 import Stripe from "stripe";
 import { calculateCheckoutTotals, priceWithVatInRappen } from "$lib/checkout";
-import { getProductById } from "$lib/products";
+import { getProductById, ProductType } from "$lib/products";
 import type { RequestHandler } from "./$types";
 import en from "$lib/lang/en.json";
 import fr from "$lib/lang/fr.json";
@@ -17,6 +17,22 @@ function productName(lang: string | undefined, slug: string, id: string) {
   const key = `section_products_${slug}_title`;
   return messages[lang ?? "en"]?.[key] || messages.en[key] || id;
 }
+
+// Defibrillators ship with voice prompts and a display in one language, so the
+// buyer picks it at checkout. Stripe stores the answer on the payment
+// (Dashboard → Payments → the payment → "Device language").
+const DEVICE_LANGUAGE_LABEL: Record<string, string> = {
+  en: "Device language",
+  de: "Gerätesprache",
+  fr: "Langue de l'appareil",
+  it: "Lingua del dispositivo",
+};
+const DEVICE_LANGUAGE_OPTIONS = [
+  { label: "Deutsch", value: "de" },
+  { label: "Français", value: "fr" },
+  { label: "Italiano", value: "it" },
+  { label: "English", value: "en" },
+];
 
 export const POST: RequestHandler = async ({ request, url, params }) => {
   const cart: unknown = await request.json().catch(() => null);
@@ -53,6 +69,25 @@ export const POST: RequestHandler = async ({ request, url, params }) => {
       mode: "payment",
       adaptive_pricing: { enabled: false },
       shipping_address_collection: { allowed_countries: ["CH"] },
+      // Required dropdown (Stripe custom fields are required unless
+      // optional: true). Keys and values must be alphanumeric.
+      custom_fields: items.some(
+        (item) => item.type === ProductType.Defibrillator,
+      )
+        ? [
+            {
+              key: "devicelanguage",
+              label: {
+                type: "custom",
+                custom:
+                  DEVICE_LANGUAGE_LABEL[params.lang ?? "en"] ??
+                  DEVICE_LANGUAGE_LABEL.en,
+              },
+              type: "dropdown",
+              dropdown: { options: DEVICE_LANGUAGE_OPTIONS },
+            },
+          ]
+        : undefined,
       line_items: items.map(({ id, slug, type, price, quantity }) => ({
         quantity,
         price_data: {

@@ -6,10 +6,17 @@
   import { goto } from "$app/navigation";
   import { localize } from "$lib/nav";
   import { getEnquiryCopy } from "$lib/enquiry-copy";
+  import { getDrivingLicenceCopy } from "$lib/driving-licence-copy";
 
   $: copy = getEnquiryCopy($page.params.lang);
   const validServices = ["training", "maintenance", "products", "other"];
-  const validCourses = ["basic", "lite", "recommended", "refresher"];
+  const validCourses = [
+    "basic",
+    "lite",
+    "recommended",
+    "refresher",
+    "driving-licence",
+  ];
   function queryChoice(key: string, choices: string[], fallback: string) {
     const value = $page.url.searchParams.get(key);
     return value && choices.includes(value) ? value : fallback;
@@ -32,6 +39,7 @@
     lite: "BLS-AED-SRC Compact",
     recommended: "IVR/IAS Level 1",
     refresher: "IVR/IAS Level 1 refresher",
+    "driving-licence": "First aid course for driving licence applicants",
   };
   let name = "";
   let email = "";
@@ -159,6 +167,9 @@
             <option value="lite">BLS-AED-SRC Compact</option>
             <option value="recommended">{copy.recommended}</option>
             <option value="refresher">{copy.refresher}</option>
+            <option value="driving-licence"
+              >{getDrivingLicenceCopy($page.params.lang).enquiryCourseName}</option
+            >
           </select>
           {#if course === "basic" || course === "lite"}<p
               class="course-details"

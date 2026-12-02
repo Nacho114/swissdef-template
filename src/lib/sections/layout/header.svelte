@@ -20,6 +20,9 @@
         <li>
           <a href={$localize("/")}>{$_("section_general_home")}</a>
           <a href={$localize("/training")}>{$_("section_general_training")}</a>
+          <a href={$localize("/training/driving-licence")}
+            >{$_("section_general_driving_licence")}</a
+          >
           <a href={$localize("/maintenance")}
             >{$_("section_general_maintenance")}</a
           >
@@ -66,6 +69,7 @@
   .large-screen {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
+    column-gap: 24px;
     justify-content: space-between;
     align-items: center;
   }
@@ -77,6 +81,14 @@
   li {
     display: flex;
     gap: 20px;
+  }
+  li a {
+    white-space: nowrap;
+  }
+  @media (max-width: 1200px) {
+    li {
+      gap: 14px;
+    }
   }
 
   nav {
@@ -132,7 +144,7 @@
     display: none; /* Hide mobile header on large screens */
   }
 
-  @media screen and (max-width: 880px) {
+  @media screen and (max-width: 1000px) {
     /* Hide large screen content */
     .large-screen {
       display: none;

@@ -11,6 +11,7 @@ const staticPages = [
   "/products",
   "/accessories",
   "/training",
+  "/training/driving-licence",
   "/maintenance",
   "/contact",
   "/faq",

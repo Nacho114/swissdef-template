@@ -2,6 +2,7 @@
   import { page } from "$app/stores";
   import { dev } from "$app/environment";
   import { localize } from "$lib/nav";
+  import { _ } from "svelte-i18n";
   import { ContactInfo } from "$lib/info";
   import {
     ASTRA_RECOGNISED,
@@ -37,9 +38,10 @@
           email: ContactInfo.email,
         },
         offers: {
-          "@type": "Offer",
+          "@type": "AggregateOffer",
           url: pageUrl,
-          price: course.price.toFixed(2),
+          lowPrice: course.minPrice.toFixed(2),
+          highPrice: course.maxPrice.toFixed(2),
           priceCurrency: "CHF",
           category: "Paid",
         },
@@ -68,7 +70,9 @@
 <div class="page">
   <header class="hero">
     <div class="hero-text">
-      <a class="back" href={$localize("/training")}>Training</a>
+      <a class="back" href={$localize("/training")}
+        >{$_("section_general_training")}</a
+      >
       <p class="eyebrow">{copy.eyebrow}</p>
       <h1>{copy.title}</h1>
       <p class="subtitle">{copy.subtitle}</p>
@@ -77,27 +81,104 @@
         <a class="button primary" href={datesHref}
           ><Calendar aria-hidden="true" />{copy.ctaDates}</a
         >
-        <a class="button whatsapp" href={whatsAppHref}
-          ><WhatsApp aria-hidden="true" />{copy.ctaWhatsApp}</a
+        <a class="button secondary" href={whatsAppHref}
+          ><WhatsApp class="wa-icon" aria-hidden="true" />{copy.ctaWhatsApp}</a
         >
-        <a class="button ghost" href={telHref}
+        <a class="button secondary" href={telHref}
           ><Phone aria-hidden="true" />{copy.ctaCall}</a
         >
       </div>
     </div>
-    <picture class="hero-image">
-      <source srcset="/assets/home/training.webp" type="image/webp" />
-      <img
-        src="/assets/home/training.png"
-        alt=""
-        width="640"
-        height="480"
-        loading="eager"
+    <svg
+      class="hero-image"
+      viewBox="0 0 640 480"
+      role="img"
+      aria-label={copy.heroImageLabel}
+    >
+      <rect width="640" height="480" rx="12" fill="#f3f4f6" />
+      <!-- road -->
+      <line
+        x1="40"
+        y1="384"
+        x2="600"
+        y2="384"
+        stroke="#c9ced4"
+        stroke-width="4"
       />
-    </picture>
+      <line
+        x1="60"
+        y1="420"
+        x2="580"
+        y2="420"
+        stroke="#d9dde2"
+        stroke-width="6"
+        stroke-dasharray="40 28"
+        stroke-linecap="round"
+      />
+      <!-- car body -->
+      <path
+        d="M110 334 V292 Q112 272 136 267 L212 256 L270 207 Q285 196 306 196 H420 Q441 196 456 211 L502 256 L516 259 Q532 263 532 287 V334 Q532 344 522 344 H120 Q110 344 110 334 Z"
+        fill="#ffffff"
+        stroke="#1f2328"
+        stroke-width="5"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M284 216 H352 V254 H238 Z"
+        fill="#d6e4f0"
+        stroke="#1f2328"
+        stroke-width="4"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M368 216 H414 Q426 216 433 225 L458 254 H368 Z"
+        fill="#d6e4f0"
+        stroke="#1f2328"
+        stroke-width="4"
+        stroke-linejoin="round"
+      />
+      <line
+        x1="300"
+        y1="282"
+        x2="330"
+        y2="282"
+        stroke="#1f2328"
+        stroke-width="4"
+        stroke-linecap="round"
+      />
+      <line
+        x1="410"
+        y1="282"
+        x2="440"
+        y2="282"
+        stroke="#1f2328"
+        stroke-width="4"
+        stroke-linecap="round"
+      />
+      <rect x="512" y="276" width="14" height="12" rx="3" fill="#f2c14e" />
+      <!-- wheels -->
+      <circle cx="196" cy="344" r="38" fill="#1f2328" />
+      <circle cx="196" cy="344" r="15" fill="#cfd4da" />
+      <circle cx="444" cy="344" r="38" fill="#1f2328" />
+      <circle cx="444" cy="344" r="15" fill="#cfd4da" />
+      <!-- L plate on the rear -->
+      <rect x="120" y="280" width="40" height="40" rx="4" fill="#1d4f91" />
+      <path d="M132 288 H140 V306 H152 V313 H132 Z" fill="#ffffff" />
+      <!-- large L plate -->
+      <g transform="rotate(-6 128 118)">
+        <rect x="70" y="60" width="116" height="116" rx="10" fill="#1d4f91" />
+        <path d="M106 82 H126 V136 H160 V154 H106 Z" fill="#ffffff" />
+      </g>
+      <!-- first aid badge -->
+      <circle cx="530" cy="112" r="50" fill="#b90016" />
+      <path
+        d="M520 80 H540 V102 H562 V122 H540 V144 H520 V122 H498 V102 H520 Z"
+        fill="#ffffff"
+      />
+    </svg>
   </header>
 
-  <ul class="facts" aria-label="Course facts">
+  <ul class="facts" aria-label={copy.factsLabel}>
     {#each copy.facts as fact}
       <li><strong>{fact.value}</strong><span>{fact.label}</span></li>
     {/each}
@@ -138,17 +219,24 @@
     </ul>
   </section>
 
-  <section class="two-col">
+  <section class="two-col media">
     <div>
       <h2>{copy.practiceTitle}</h2>
       {#each copy.practice as paragraph}<p>{paragraph}</p>{/each}
     </div>
-    <div>
-      <h2>{copy.whyTitle}</h2>
-      <ul class="checks">
-        {#each copy.why as item}<li><Check aria-hidden="true" />{item}</li>{/each}
-      </ul>
-    </div>
+    <picture>
+      <source srcset="/assets/home/training.webp" type="image/webp" />
+      <img src="/assets/home/training.png" alt={copy.photoAlt} loading="lazy" />
+    </picture>
+  </section>
+
+  <section>
+    <h2>{copy.whyTitle}</h2>
+    <ul class="content-list">
+      {#each copy.why as item}<li>
+          <Check aria-hidden="true" />{item}
+        </li>{/each}
+    </ul>
   </section>
 
   <section class="groups">
@@ -169,13 +257,13 @@
     <h2>{copy.closingTitle}</h2>
     <p>{copy.closing}</p>
     <div class="ctas">
-      <a class="button light" href={datesHref}
+      <a class="button primary" href={datesHref}
         ><Calendar aria-hidden="true" />{copy.ctaDates}</a
       >
-      <a class="button whatsapp" href={whatsAppHref}
-        ><WhatsApp aria-hidden="true" />{copy.ctaWhatsApp}</a
+      <a class="button secondary" href={whatsAppHref}
+        ><WhatsApp class="wa-icon" aria-hidden="true" />{copy.ctaWhatsApp}</a
       >
-      <a class="button outline" href={telHref}
+      <a class="button secondary" href={telHref}
         ><Phone aria-hidden="true" />{ContactInfo.phoneNumber}</a
       >
     </div>
@@ -241,12 +329,10 @@
     font-size: 1.25rem;
     font-weight: 600;
   }
-  .hero-image img {
+  .hero-image {
     width: 100%;
     height: auto;
-    border-radius: 8px;
-    object-fit: cover;
-    aspect-ratio: 4 / 3;
+    display: block;
   }
   .ctas {
     display: flex;
@@ -271,20 +357,20 @@
     background: var(--global-color-primary, #b90016);
     color: white;
   }
-  .whatsapp {
-    background: #25d366;
-    color: #0b3d1f;
-  }
-  .ghost {
-    border-color: currentColor;
-  }
-  .light {
+  .secondary {
     background: white;
-    color: var(--global-color-primary, #b90016);
+    color: #1f2328;
+    border: 1px solid #cfd3d8;
   }
-  .outline {
-    border-color: white;
-    color: white;
+  .secondary:hover {
+    filter: none;
+    border-color: #1f2328;
+  }
+  .secondary :global(svg) {
+    color: #5b616b;
+  }
+  .secondary :global(.wa-icon) {
+    color: #1faa52;
   }
   a:focus-visible,
   summary:focus-visible {
@@ -296,17 +382,18 @@
     padding: 0;
     margin: 0 0 3.5rem;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: #d8d8d8;
     border: 1px solid #d8d8d8;
     border-radius: 8px;
+    overflow: hidden;
   }
   .facts li {
-    padding: 1.25rem 1.5rem;
+    padding: 1.25rem 1.25rem;
     display: flex;
     flex-direction: column;
-  }
-  .facts li + li {
-    border-left: 1px solid #d8d8d8;
+    background: white;
   }
   .facts strong {
     font-family: Oswald-SemiBold, sans-serif;
@@ -335,6 +422,17 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 3rem;
+  }
+  .media {
+    align-items: center;
+  }
+  .media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 8px;
   }
   .card {
     padding: 1.75rem;
@@ -394,14 +492,11 @@
     margin: 0.75rem 0 0.25rem;
   }
   .closing {
-    background: var(--global-color-primary, #b90016);
-    color: white;
+    background: #f5f5f4;
+    border-top: 4px solid var(--global-color-primary, #b90016);
     padding: 2.5rem;
     border-radius: 8px;
     margin-bottom: 0;
-  }
-  .closing h2 {
-    color: white;
   }
   .closing p {
     max-width: 65ch;
@@ -426,11 +521,8 @@
     .facts {
       grid-template-columns: 1fr 1fr;
     }
-    .facts li:nth-child(3) {
-      border-left: none;
-    }
-    .facts li:nth-child(n + 3) {
-      border-top: 1px solid #d8d8d8;
+    .facts li:last-child {
+      grid-column: 1 / -1;
     }
     .content-list {
       columns: 1;
@@ -440,8 +532,11 @@
       padding: 1.5rem;
     }
     .button {
-      flex: 1 1 100%;
+      flex: 1 1 auto;
       justify-content: center;
+    }
+    .button.primary {
+      flex-basis: 100%;
     }
   }
 </style>

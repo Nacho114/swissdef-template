@@ -67,6 +67,11 @@
             {$_("section_general_training")}
           </p>
         </a>
+        <a href={$localize("/training/driving-licence")}>
+          <p>
+            {$_("section_general_driving_licence")}
+          </p>
+        </a>
         <a href={$localize("/warranty_and_returns")}>
           <p>
             {$_("section_general_warranty_and_returns")}

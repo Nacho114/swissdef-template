@@ -70,6 +70,12 @@
             >
           </li>
           <li>
+            <a
+              href={$localize("/training/driving-licence")}
+              on:click={closeMenu}>{$_("section_general_driving_licence")}</a
+            >
+          </li>
+          <li>
             <a href={$localize("/maintenance")} on:click={closeMenu}
               >{$_("section_general_maintenance")}</a
             >

@@ -6,6 +6,7 @@
   import Button from "$lib/components/button.svelte";
   import BasketCounter from "./basket_counter.svelte";
   import { formatPrice } from "$lib/math";
+  import { DEVICE_LANGUAGES } from "$lib/cart";
 
   export let id: string;
   export let image_path: string;
@@ -16,6 +17,19 @@
   export let stage = false;
   export let refined = false;
   export let bar = false;
+
+  // Defibrillators need a device language before they go in the basket.
+  $: needsLanguage = ptype === "Defibrillator";
+  let deviceLanguage: string | undefined = undefined;
+  let languageMissing = false;
+  let languagePicker: HTMLFieldSetElement;
+  $: if (deviceLanguage) languageMissing = false;
+
+  function handleMissingLanguage() {
+    languageMissing = true;
+    languagePicker?.scrollIntoView({ behavior: "smooth", block: "center" });
+    languagePicker?.querySelector("input")?.focus({ preventScroll: true });
+  }
 
   let scrollY = 0;
   $: showBar = bar && scrollY > 500;
@@ -51,10 +65,48 @@
       <span class="vat">{$_("section_products_vat_included")}</span>
     </div>
     <p class="summary">{summary}</p>
+    {#if needsLanguage}
+      <fieldset
+        class="language-picker"
+        class:missing={languageMissing}
+        bind:this={languagePicker}
+        aria-describedby="device-language-hint"
+      >
+        <legend>{$_("device_language_label")}</legend>
+        <p id="device-language-hint" class="language-hint">
+          {$_("device_language_hint")}
+        </p>
+        <div class="language-options">
+          {#each DEVICE_LANGUAGES as language}
+            <label class="language-option">
+              <input
+                type="radio"
+                name="device-language"
+                value={language.code}
+                bind:group={deviceLanguage}
+              />
+              <span>{language.label}</span>
+            </label>
+          {/each}
+        </div>
+        {#if languageMissing}
+          <p class="language-error" role="alert">
+            {$_("device_language_required")}
+          </p>
+        {/if}
+      </fieldset>
+    {/if}
     {#if refined}
       <div class="divider" />
       <div class="cta-row">
-        <BasketCounter {id} {title} red={true} />
+        <BasketCounter
+          {id}
+          {title}
+          red={true}
+          {needsLanguage}
+          {deviceLanguage}
+          on:missinglanguage={handleMissingLanguage}
+        />
       </div>
       <a href={$localize("/maintenance")} class="maintenance-link">
         {$_("section_products_add_maintenance")}
@@ -62,7 +114,14 @@
       </a>
     {:else}
       <div class="cta-block">
-        <BasketCounter {id} {title} red={true} />
+        <BasketCounter
+          {id}
+          {title}
+          red={true}
+          {needsLanguage}
+          {deviceLanguage}
+          on:missinglanguage={handleMissingLanguage}
+        />
         <a href={$localize("/maintenance")}>
           <Button id="maintenance-btn-from-products" isBlackColor={true}>
             {$_("section_products_add_maintenance")}
@@ -90,7 +149,14 @@
       <span class="bar-price">{formatPrice(price)}</span>
     </div>
     <div class="bar-cta">
-      <BasketCounter {id} {title} red={true} />
+      <BasketCounter
+        {id}
+        {title}
+        red={true}
+        {needsLanguage}
+        {deviceLanguage}
+        on:missinglanguage={handleMissingLanguage}
+      />
     </div>
   </div>
 {/if}
@@ -169,6 +235,87 @@
     align-items: baseline;
     flex-wrap: wrap;
     gap: 0.75rem;
+  }
+
+  .language-picker {
+    margin: 0;
+    padding: 0;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .language-picker legend {
+    padding: 0;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .language-hint {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .language-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .language-option {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .language-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .language-option span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border: 2px solid #d6d6d6;
+    border-radius: var(--border-radius-pill);
+    background: white;
+    color: var(--color-text);
+    font-weight: 500;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+
+  .language-option:hover span {
+    border-color: #999;
+  }
+
+  .language-option input:checked + span {
+    border-color: var(--global-color-primary);
+    background-color: #fdf0f0;
+    color: var(--global-color-primary-dark);
+  }
+
+  .language-option input:focus-visible + span {
+    outline: 3px solid var(--global-color-primary);
+    outline-offset: 3px;
+  }
+
+  .language-picker.missing .language-option span {
+    border-color: var(--global-color-primary);
+  }
+
+  .language-error {
+    margin: 0;
+    color: var(--global-color-primary-dark);
+    font-size: var(--text-sm);
+    font-weight: 500;
   }
 
   .divider {

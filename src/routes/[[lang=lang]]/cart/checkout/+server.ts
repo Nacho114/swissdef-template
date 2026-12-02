@@ -2,7 +2,12 @@ import { env } from "$env/dynamic/private";
 import { error, json } from "@sveltejs/kit";
 import Stripe from "stripe";
 import { calculateCheckoutTotals, priceWithVatInRappen } from "$lib/checkout";
-import { getProductById, ProductType } from "$lib/products";
+import { getProductById } from "$lib/products";
+import {
+  deviceLanguageLabel,
+  needsDeviceLanguage,
+  parseCartKey,
+} from "$lib/cart";
 import type { RequestHandler } from "./$types";
 import en from "$lib/lang/en.json";
 import fr from "$lib/lang/fr.json";
@@ -18,21 +23,15 @@ function productName(lang: string | undefined, slug: string, id: string) {
   return messages[lang ?? "en"]?.[key] || messages.en[key] || id;
 }
 
-// Defibrillators ship with voice prompts and a display in one language, so the
-// buyer picks it at checkout. Stripe stores the answer on the payment
-// (Dashboard → Payments → the payment → "Device language").
+// Defibrillators carry the device language picked on the product page in the
+// basket key ("philips_hs1:de"). It goes into the Stripe product name, the
+// payment description and metadata, so it shows on the order everywhere.
 const DEVICE_LANGUAGE_LABEL: Record<string, string> = {
   en: "Device language",
   de: "Gerätesprache",
   fr: "Langue de l'appareil",
   it: "Lingua del dispositivo",
 };
-const DEVICE_LANGUAGE_OPTIONS = [
-  { label: "Deutsch", value: "de" },
-  { label: "Français", value: "fr" },
-  { label: "Italiano", value: "it" },
-  { label: "English", value: "en" },
-];
 
 export const POST: RequestHandler = async ({ request, url, params }) => {
   const cart: unknown = await request.json().catch(() => null);
@@ -43,17 +42,23 @@ export const POST: RequestHandler = async ({ request, url, params }) => {
   const entries = Object.entries(cart);
   if (entries.length === 0) throw error(400, "Cart is empty");
 
-  const items = entries.map(([id, quantity]) => {
+  const items = entries.map(([key, quantity]) => {
+    const { id, deviceLanguage, valid } = parseCartKey(key);
     const product = getProductById(id);
     if (
+      !valid ||
       !product ||
+      // Defibrillators need a known language; other products take none.
+      (needsDeviceLanguage(product)
+        ? !deviceLanguageLabel(deviceLanguage)
+        : deviceLanguage !== undefined) ||
       typeof quantity !== "number" ||
       !Number.isSafeInteger(quantity) ||
       quantity < 1
     ) {
       throw error(400, "Invalid product or quantity");
     }
-    return { ...product, quantity };
+    return { ...product, quantity, deviceLanguage };
   });
 
   const { shippingWithVat, total } = calculateCheckoutTotals(items);
@@ -63,44 +68,48 @@ export const POST: RequestHandler = async ({ request, url, params }) => {
   if (!key) throw error(503, "Checkout is unavailable");
 
   const prefix = params.lang ? `/${params.lang}` : "";
+  const languageLabel =
+    DEVICE_LANGUAGE_LABEL[params.lang ?? "en"] ?? DEVICE_LANGUAGE_LABEL.en;
+  // "Philips HS-1 – Gerätesprache: Deutsch"
+  const lineName = (slug: string, id: string, deviceLanguage?: string) => {
+    const name = productName(params.lang, slug, id);
+    const language = deviceLanguageLabel(deviceLanguage);
+    return language ? `${name} – ${languageLabel}: ${language}` : name;
+  };
+  const deviceLanguages = items
+    .filter((item) => item.deviceLanguage)
+    .map((item) => `${item.quantity}× ${item.id}: ${item.deviceLanguage}`)
+    .join(", ");
   const stripe = new Stripe(key, { timeout: 10000, maxNetworkRetries: 1 });
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       adaptive_pricing: { enabled: false },
       shipping_address_collection: { allowed_countries: ["CH"] },
-      // Required dropdown (Stripe custom fields are required unless
-      // optional: true). Keys and values must be alphanumeric.
-      custom_fields: items.some(
-        (item) => item.type === ProductType.Defibrillator,
-      )
-        ? [
-            {
-              key: "devicelanguage",
-              label: {
-                type: "custom",
-                custom:
-                  DEVICE_LANGUAGE_LABEL[params.lang ?? "en"] ??
-                  DEVICE_LANGUAGE_LABEL.en,
-              },
-              type: "dropdown",
-              dropdown: { options: DEVICE_LANGUAGE_OPTIONS },
-            },
-          ]
+      // Shown in the Stripe Dashboard's payment list and on the payment.
+      payment_intent_data: deviceLanguages
+        ? {
+            description: `Device language: ${deviceLanguages}`,
+            metadata: { device_languages: deviceLanguages },
+          }
         : undefined,
-      line_items: items.map(({ id, slug, type, price, quantity }) => ({
-        quantity,
-        price_data: {
-          currency: "chf",
-          product_data: {
-            name: productName(params.lang, slug, id),
-            description: type,
-            // Keep the internal product ID on the order, hidden from customers.
-            metadata: { product_id: id },
+      line_items: items.map(
+        ({ id, slug, type, price, quantity, deviceLanguage }) => ({
+          quantity,
+          price_data: {
+            currency: "chf",
+            product_data: {
+              name: lineName(slug, id, deviceLanguage),
+              description: type,
+              // Keep the internal product ID on the order, hidden from customers.
+              metadata: deviceLanguage
+                ? { product_id: id, device_language: deviceLanguage }
+                : ({ product_id: id } as Record<string, string>),
+            },
+            unit_amount: priceWithVatInRappen(price),
           },
-          unit_amount: priceWithVatInRappen(price),
-        },
-      })),
+        }),
+      ),
       shipping_options: [
         {
           shipping_rate_data: {

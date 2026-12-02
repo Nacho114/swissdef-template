@@ -80,6 +80,8 @@
     "section_products_add_maintenance": "Add Maintenance",
     "section_product_added_to_basket": "added to basket.",
     "section_product_go_to_checkout": "Go to checkout",
+    "section_product_maintenance_note": "Pads need replacing about every 2 years and the battery about every 4 years. With a maintenance plan, we take care of the checks and replacements for you.",
+    "section_product_maintenance_link": "See maintenance plans",
     "section_product_add_to_cart": "Add to basket",
     "device_language_label": "Device language",
     "device_language_hint": "Language of the voice instructions. Required for defibrillators.",

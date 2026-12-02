@@ -80,6 +80,8 @@
     "section_products_add_maintenance": "Wartung hinzufügen",
     "section_product_added_to_basket": "zum Warenkorb hinzugefügt.",
     "section_product_go_to_checkout": "Zum Checkout",
+    "section_product_maintenance_note": "Die Elektroden müssen etwa alle 2 Jahre und die Batterie etwa alle 4 Jahre ersetzt werden. Mit einem Wartungsplan übernehmen wir Kontrollen und Ersatz für Sie.",
+    "section_product_maintenance_link": "Wartungspläne ansehen",
     "section_product_add_to_cart": "In den Warenkorb legen",
     "device_language_label": "Gerätesprache",
     "device_language_hint": "Sprache der Sprachanweisungen. Bei Defibrillatoren erforderlich.",

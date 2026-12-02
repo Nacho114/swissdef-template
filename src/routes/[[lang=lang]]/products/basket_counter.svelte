@@ -116,6 +116,14 @@
     <a href={$localize("/cart")} class="popup-checkout"
       >{$_("section_product_go_to_checkout")}</a
     >
+    {#if needsLanguage}
+      <p class="popup-maintenance">
+        {$_("section_product_maintenance_note")}
+        <a href={$localize("/maintenance")}
+          >{$_("section_product_maintenance_link")} →</a
+        >
+      </p>
+    {/if}
     <button class="popup-close" on:click={handleClosePopup} aria-label="Close">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
         <path
@@ -181,6 +189,7 @@
   /* "Added to basket" notice: a light card that matches the site, shown
      near the top so it never overlaps the floating checkout button. */
   .popup {
+    flex-wrap: wrap;
     position: fixed;
     top: 96px;
     left: 50%;
@@ -248,6 +257,29 @@
 
   .popup-checkout:hover {
     background-color: var(--global-color-primary-dark);
+  }
+
+  /* Defibrillators only: maintenance reminder on its own row. */
+  .popup-maintenance {
+    order: 4;
+    flex: 1 1 100%;
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.45;
+  }
+
+  .popup-maintenance a {
+    color: var(--global-color-primary);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .popup-maintenance a:focus-visible {
+    outline: 3px solid var(--global-color-primary);
+    outline-offset: 2px;
   }
 
   .popup-close {

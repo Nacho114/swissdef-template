@@ -80,6 +80,8 @@
     "section_products_add_maintenance": "Ajouter Maintenance",
     "section_product_added_to_basket": "ajouté au panier.",
     "section_product_go_to_checkout": "Aller au paiement",
+    "section_product_maintenance_note": "Les électrodes doivent être remplacées environ tous les 2 ans et la batterie environ tous les 4 ans. Avec un plan de maintenance, nous nous occupons des contrôles et des remplacements pour vous.",
+    "section_product_maintenance_link": "Voir les plans de maintenance",
     "section_product_add_to_cart": "Ajouter au panier",
     "device_language_label": "Langue de l'appareil",
     "device_language_hint": "Langue des instructions vocales. Obligatoire pour les défibrillateurs.",

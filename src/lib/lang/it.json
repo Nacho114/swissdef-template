@@ -80,6 +80,8 @@
     "section_products_add_maintenance": "Aggiungi Manutenzione",
     "section_product_added_to_basket": "aggiunto al carrello.",
     "section_product_go_to_checkout": "Vai al checkout",
+    "section_product_maintenance_note": "Gli elettrodi vanno sostituiti circa ogni 2 anni e la batteria circa ogni 4 anni. Con un piano di manutenzione ci occupiamo noi dei controlli e delle sostituzioni.",
+    "section_product_maintenance_link": "Vedi i piani di manutenzione",
     "section_product_add_to_cart": "Aggiungi al carrello",
     "device_language_label": "Lingua del dispositivo",
     "device_language_hint": "Lingua delle istruzioni vocali. Obbligatoria per i defibrillatori.",

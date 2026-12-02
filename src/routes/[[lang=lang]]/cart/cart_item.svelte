@@ -1,27 +1,29 @@
 <script lang="ts">
   import { removeFromCart, addToCart } from "../../../store";
-  export let id: string;
+  export let key: string;
+  export let deviceLanguage: string | undefined = undefined;
   export let slug: string;
   export let img: string;
   export let price: number;
   export let quantity: number;
   import { _ } from "svelte-i18n";
   import { formatPrice } from "$lib/math";
+  import { deviceLanguageLabel } from "$lib/cart";
   let title: string;
   $: {
     title = $_(`section_products_${slug}_title`);
   }
   const handleIncrement = () => {
-    addToCart(id, quantity + 1);
+    addToCart(key, quantity + 1);
   };
   const handleDecrement = () => {
     if (quantity == 1) {
-      removeFromCart(id);
+      removeFromCart(key);
     }
-    addToCart(id, quantity - 1);
+    addToCart(key, quantity - 1);
   };
   const handleRemove = () => {
-    removeFromCart(id);
+    removeFromCart(key);
   };
 
   function shortenText(text: string, n: number): string {
@@ -41,6 +43,12 @@
     />
     <div class="item-info">
       <h2>{shortenText(title, 16)}</h2>
+      {#if deviceLanguage}
+        <div class="device-language">
+          {$_("device_language_label")}:
+          <strong>{deviceLanguageLabel(deviceLanguage)}</strong>
+        </div>
+      {/if}
       <div class="price">{formatPrice(price)}</div>
     </div>
   </div>
@@ -102,6 +110,12 @@
     margin: 0 0 4px 0;
     font-size: var(--text-md);
     font-weight: 500;
+  }
+
+  .device-language {
+    margin-bottom: 4px;
+    font-size: var(--text-sm);
+    color: var(--color-text);
   }
 
   .price {

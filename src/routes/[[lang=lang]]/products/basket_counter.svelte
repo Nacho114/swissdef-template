@@ -2,7 +2,8 @@
   import { localize } from "$lib/nav";
   import Button from "$lib/components/button.svelte";
   import { addToCart, cart } from "../../../store";
-  import { onMount } from "svelte";
+  import { cartKey, deviceLanguageLabel } from "$lib/cart";
+  import { createEventDispatcher, onMount } from "svelte";
   import { _ } from "svelte-i18n";
 
   export let id: string;
@@ -11,21 +12,28 @@
   export let count = 1;
   export let min = 1;
   export let max = 1000;
+  // Defibrillators: the language picked on the product page (required).
+  export let needsLanguage = false;
+  export let deviceLanguage: string | undefined = undefined;
 
-  onMount(() => {
-    const unsubscribe = cart.subscribe((currentCart) => {
-      if (currentCart[id] !== undefined) {
-        count = currentCart[id];
-      }
-    });
-    return () => unsubscribe();
-  });
+  const dispatch = createEventDispatcher<{ missinglanguage: void }>();
+
+  $: key = cartKey(id, needsLanguage ? deviceLanguage : undefined);
+  $: if ($cart[key] !== undefined) count = $cart[key];
+  $: addedTitle =
+    needsLanguage && deviceLanguage
+      ? `${title} (${deviceLanguageLabel(deviceLanguage)})`
+      : title;
 
   let showPopup = false;
 
   const handleAddToCart = (event: MouseEvent) => {
-    addToCart(id, count);
     event.stopPropagation();
+    if (needsLanguage && !deviceLanguage) {
+      dispatch("missinglanguage");
+      return;
+    }
+    addToCart(key, count);
     showPopup = true;
   };
 
@@ -102,17 +110,13 @@
       </svg>
     </span>
     <span class="popup-text">
-      <strong>{title}</strong>
+      <strong>{addedTitle}</strong>
       {$_("section_product_added_to_basket")}
     </span>
     <a href={$localize("/cart")} class="popup-checkout"
       >{$_("section_product_go_to_checkout")}</a
     >
-    <button
-      class="popup-close"
-      on:click={handleClosePopup}
-      aria-label="Close"
-    >
+    <button class="popup-close" on:click={handleClosePopup} aria-label="Close">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
         <path
           d="M6 6l12 12M18 6L6 18"

@@ -2,6 +2,7 @@
   import { cart } from "../../../store";
   import CartItem from "./cart_item.svelte";
   import { getProductById } from "$lib/products";
+  import { parseCartKey } from "$lib/cart";
   import Container from "$lib/components/container.svelte";
   import CartSummary from "./cart_summary.svelte";
   import { _ } from "svelte-i18n";
@@ -11,10 +12,13 @@
 
   // Reactive statement to update cart items
   $: cartItems = Object.entries($cart)
-    .map(([id, quantity]) => {
+    .map(([key, quantity]) => {
+      const { id, deviceLanguage } = parseCartKey(key);
       const product = getProductById(id);
       if (product) {
         return {
+          key,
+          deviceLanguage,
           id: product.id,
           slug: product.slug,
           img: product.img,
@@ -34,8 +38,15 @@
   {#if hasItems}
     <div class="cart-container">
       <div class="cart-items">
-        {#each cartItems as item}
-          <CartItem {...item} />
+        {#each cartItems as item (item.key)}
+          <CartItem
+            key={item.key}
+            deviceLanguage={item.deviceLanguage}
+            slug={item.slug}
+            img={item.img}
+            price={item.price}
+            quantity={item.quantity}
+          />
         {/each}
       </div>
       <CartSummary items={cartItems} />

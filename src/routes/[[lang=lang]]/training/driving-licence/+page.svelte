@@ -38,10 +38,9 @@
           email: ContactInfo.email,
         },
         offers: {
-          "@type": "AggregateOffer",
+          "@type": "Offer",
           url: pageUrl,
-          lowPrice: course.minPrice.toFixed(2),
-          highPrice: course.maxPrice.toFixed(2),
+          price: course.price.toFixed(2),
           priceCurrency: "CHF",
           category: "Paid",
         },

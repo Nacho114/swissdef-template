@@ -8,7 +8,7 @@ export const ASTRA_RECOGNISED = false;
 
 export const drivingLicenceCourse = {
   slug: "driving-licence",
-  price: 100,
+  price: 150,
   hours: 10,
   maximumParticipants: 12,
   validityYears: 6,
@@ -60,7 +60,7 @@ interface DrivingLicenceCopy {
 const en: DrivingLicenceCopy = {
   metaTitle: "First aid course for driving licence applicants in Switzerland",
   metaDescription:
-    "10-hour weekend first aid course for your Swiss learner's permit, taught in English, French, German or Italian. Small groups of up to 12, CHF 100.",
+    "10-hour weekend first aid course for your Swiss learner's permit, taught in English, French, German or Italian. Small groups of up to 12, CHF 150.",
   eyebrow: "Learner driver first aid course",
   title: "First aid course for driving licence applicants",
   subtitle: "Your first step towards your Swiss driving licence",
@@ -73,7 +73,7 @@ const en: DrivingLicenceCopy = {
     { value: "Max. 12", label: "participants per course" },
     { value: "70%", label: "hands-on practice" },
     { value: "4 languages", label: "English, French, German, Italian" },
-    { value: "CHF 100", label: "per participant" },
+    { value: "CHF 150", label: "per participant" },
   ],
   ctaDates: "Request course dates",
   ctaWhatsApp: "WhatsApp us",
@@ -178,7 +178,7 @@ const en: DrivingLicenceCopy = {
 const fr: DrivingLicenceCopy = {
   metaTitle: "Cours de premiers secours pour le permis de conduire en Suisse",
   metaDescription:
-    "Cours de premiers secours (cours de sauveteur) de 10 heures sur un week-end pour votre permis d'élève conducteur, en français, anglais, allemand ou italien. Max. 12 personnes, CHF 100.",
+    "Cours de premiers secours (cours de sauveteur) de 10 heures sur un week-end pour votre permis d'élève conducteur, en français, anglais, allemand ou italien. Max. 12 personnes, CHF 150.",
   eyebrow: "Cours de sauveteur pour élèves conducteurs",
   title: "Cours de premiers secours pour le permis de conduire",
   subtitle: "Votre première étape vers le permis de conduire suisse",
@@ -191,7 +191,7 @@ const fr: DrivingLicenceCopy = {
     { value: "Max. 12", label: "participants par cours" },
     { value: "70 %", label: "d'exercices pratiques" },
     { value: "4 langues", label: "français, anglais, allemand, italien" },
-    { value: "CHF 100", label: "par personne" },
+    { value: "CHF 150", label: "par personne" },
   ],
   ctaDates: "Demander les dates",
   ctaWhatsApp: "Écrire sur WhatsApp",
@@ -297,7 +297,7 @@ const fr: DrivingLicenceCopy = {
 const de: DrivingLicenceCopy = {
   metaTitle: "Nothelferkurs für den Führerausweis in der Schweiz",
   metaDescription:
-    "Nothelferkurs für den Lernfahrausweis: 10 Stunden an einem Wochenende, auf Deutsch, Französisch, Englisch oder Italienisch. Kleine Gruppen bis 12 Personen, CHF 100.",
+    "Nothelferkurs für den Lernfahrausweis: 10 Stunden an einem Wochenende, auf Deutsch, Französisch, Englisch oder Italienisch. Kleine Gruppen bis 12 Personen, CHF 150.",
   eyebrow: "Nothelferkurs für Lernfahrende",
   title: "Nothelferkurs für den Führerausweis",
   subtitle: "Ihr erster Schritt zum Schweizer Führerausweis",
@@ -313,7 +313,7 @@ const de: DrivingLicenceCopy = {
       value: "4 Sprachen",
       label: "Deutsch, Französisch, Englisch, Italienisch",
     },
-    { value: "CHF 100", label: "pro Person" },
+    { value: "CHF 150", label: "pro Person" },
   ],
   ctaDates: "Kursdaten anfragen",
   ctaWhatsApp: "WhatsApp schreiben",
@@ -417,7 +417,7 @@ const de: DrivingLicenceCopy = {
 const it: DrivingLicenceCopy = {
   metaTitle: "Corso di primo soccorso per la licenza di condurre in Svizzera",
   metaDescription:
-    "Corso di primo soccorso (corso soccorritori) di 10 ore in un weekend per la licenza per allievo conducente, in italiano, francese, tedesco o inglese. Max. 12 persone, CHF 100.",
+    "Corso di primo soccorso (corso soccorritori) di 10 ore in un weekend per la licenza per allievo conducente, in italiano, francese, tedesco o inglese. Max. 12 persone, CHF 150.",
   eyebrow: "Corso soccorritori per allievi conducenti",
   title: "Corso di primo soccorso per la licenza di condurre",
   subtitle: "Il vostro primo passo verso la licenza di condurre svizzera",
@@ -430,7 +430,7 @@ const it: DrivingLicenceCopy = {
     { value: "Max. 12", label: "partecipanti per corso" },
     { value: "70%", label: "esercitazioni pratiche" },
     { value: "4 lingue", label: "italiano, francese, tedesco, inglese" },
-    { value: "CHF 100", label: "a persona" },
+    { value: "CHF 150", label: "a persona" },
   ],
   ctaDates: "Richiedere le date",
   ctaWhatsApp: "Scriveteci su WhatsApp",
